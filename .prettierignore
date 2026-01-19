@@ -1,0 +1,10 @@
+# Ignore artifacts and dependencies
+node_modules
+build
+dist
+coverage
+
+# Ignore specific files
+package-lock.json
+
+.prettierrc
