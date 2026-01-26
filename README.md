@@ -1,63 +1,94 @@
 <!-- @format -->
 
-# 🎵 EchoBR Music Player
+# Music Player ![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB) ![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
 
-A sleek, modern music player application built with React and Vite. This project features a full-featured playback system, playlist management, and persistent storage.
+## 🎯 Overview
 
-## ✨ Features
+This project is a modern, responsive web-based music player application built with React and Vite. It allows users to browse a predefined library of songs, control playback (play, pause, next, previous), adjust volume, and create customized playlists. The application maintains state globally and persists user playlists using browser storage.
 
-- **Audio Playback**: Full control over music playback including play, pause, next, and previous tracks.
-- **Progress Tracking**: Real-time progress bar with seeking capabilities and time display.
-- **Volume Control**: Adjustable volume slider for the perfect listening experience.
-- **Playlist Management**:
-  - Create custom playlists.
-  - Add songs to specific playlists.
-  - Delete playlists.
-  - Persistence via Browser Local Storage.
-- **Navigation**: seamless routing between "All Songs" and "Playlists" views using React Router.
-- **Responsive Design**: Modern and responsive UI layout.
+## ⚙️ Way of Working
 
-## 🛠️ Tech Stack
+The application utilizes a centralized state management approach to ensure playback consistency across the interface.
 
-- **Framework**: [React 19](https://react.dev/)
-- **Bundler**: [Vite](https://vitejs.dev/)
-- **Routing**: [React Router 7](https://reactrouter.com/)
-- **State Management**: React Context API
-- **Styling**: Modern Vanilla CSS
-- **Storage**: Browser LocalStorage
+**1. Data Flow & State Management**
 
-## 📂 Project Structure
+- **Context API (`MusicContext`)**: Acts as the single source of truth for the application state. It manages:
+  - `currentTrack`: The currently playing song.
+  - `isPlaying`: Validation state for the audio engine.
+  - `playlists`: User-created collections.
+  - `volume` & `progress`: Playback metrics.
+- **Persistence**: The `useEffect` hooks in `MusicContext` automatically sync the `playlists` state with the browser's `localStorage` (`musicPlayerPlaylists` key), ensuring data survives page reloads.
+
+**2. Audio Engine**
+
+- The `MusicPlayer` component abstracts the native HTML5 `<audio>` element.
+- It uses `refs` to directly control audio properties (play/pause) based on the context's state changes.
+- Event listeners (`timeupdate`, `ended`) are attached to the audio element to feed real-time progress back to the global context.
+
+## 📂 Folder Structure
 
 ```text
-src/
-├── components/
-│   ├── AllSongs.jsx      # List of all available tracks
-│   ├── MusicPlayer.jsx   # Core playback controls and audio logic
-│   ├── Navbar.jsx        # Top navigation component
-│   └── Playlists.jsx     # Playlist management interface
-├── contexts/
-│   └── MusicContext.jsx  # Global state for music, playback, and playlists
-├── App.jsx               # Root component with routing setup
-├── index.css             # Main stylesheet
-└── main.jsx              # Application entry point
+music-player/
+├── public/              # Static assets (images, icons)
+├── src/                 # Source code
+│   ├── components/      # UI Components
+│   │   ├── AllSongs.jsx    # Song list view
+│   │   ├── MusicPlayer.jsx # Audio control logic
+│   │   ├── Navbar.jsx      # Navigation bar
+│   │   └── Playlists.jsx   # Playlist management view
+│   ├── contexts/        # Global State
+│   │   └── MusicContext.jsx # Logic core & data store
+│   ├── App.jsx          # Root component & Routing
+│   ├── main.jsx         # Entry point
+│   └── index.css        # Global styles
+├── .gitignore           # Git ignore rules
+├── package.json         # Dependencies & scripts
+└── vite.config.js       # Vite configuration
 ```
 
-## 🚀 Getting Started
+### File Responsibility Table
+
+| File Name                        | Exhaustive Responsibility                                                                                                                      |
+| :------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.jsx`                   | Application entry point; mounts React to DOM.                                                                                                  |
+| `src/App.jsx`                    | Defines application routes (`/`, `/playlists`) and layout structure.                                                                           |
+| `src/contexts/MusicContext.jsx`  | Contains all business logic: song data, playback state (`isPlaying`, `currentTrack`), and playlist CRUD operations. Handles LocalStorage sync. |
+| `src/components/MusicPlayer.jsx` | Renders the bottom player bar. Interacts with the hidden `<audio>` tag to enforce context state.                                               |
+| `src/components/AllSongs.jsx`    | Displays the feed of available songs and allows triggering playback.                                                                           |
+| `src/components/Playlists.jsx`   | Views for creating new playlists and adding songs to them.                                                                                     |
+
+## 🔌 Integration & Dependencies
+
+### Internal Integrations
+
+- **Routing**: `App.jsx` uses `react-router` to switch user views without reloading the page.
+- **Context**: All components (`AllSongs`, `MusicPlayer`, `Playlists`) are consumers of `MusicProvider`.
+
+### External Dependencies
+
+- **[React](https://react.dev/)**: UI Library.
+- **[React Router](https://reactrouter.com/)**: Handling navigation.
+- **[Vite](https://vitejs.dev/)**: Build tool and dev server.
+- **[ESLint](https://eslint.org/)**: Code quality and linting.
+
+## 🚀 Setup & Usage
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (latest LTS recommended)
-- npm or yarn
+- Node.js (v14+ recommended)
 
 ### Installation
 
-1. Clone the repository
+1. Navigate to the project directory:
+   ```bash
+   cd projects/music-player
+   ```
 2. Install dependencies:
    ```bash
    npm install
    ```
 
-### Development
+### Running the App
 
 Start the development server:
 
@@ -65,27 +96,23 @@ Start the development server:
 npm run dev
 ```
 
-### Build
+The application will typically be available at `http://localhost:5173`.
 
-Build for production:
+### Building for Production
+
+To create a strictly typed production build:
 
 ```bash
 npm run build
 ```
 
-## 🎵 Included Tracks
+## 🧪 Testing
 
-The player comes pre-loaded with tracks by **EchoBR**:
+Currently, this project utilizes static analysis for testing.
 
-- Keep You Away
-- Breaching
-- Forgotten Memories
-- Nothing You Really Want
-- Glacier Blue
-- In Love
-- Lemon Balm
-- Momentary Bliss
+**Run Linting:**
+Checks code for potential errors and style updates.
 
----
-
-_Enjoy the music!_
+```bash
+npm run lint
+```
